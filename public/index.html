@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rogecar Centro Automotivo — Ordens de Serviço</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+
+  <!-- ── HEADER ──────────────────────────────────────── -->
+  <header class="header">
+    <div class="header-brand" id="btn-home">
+      <span class="header-icon">🔧</span>
+      <div>
+        <div class="header-title">Rogecar Centro Automotivo</div>
+        <div class="header-sub">Sistema de Ordens de Serviço</div>
+      </div>
+    </div>
+    <nav class="header-nav">
+      <button class="btn btn-outline-light" id="nav-dashboard">
+        <svg viewBox="0 0 24 24"><path d="M3 13h8V3H3v10zm0 8h8v-6H3v6zm10 0h8V11h-8v10zm0-18v6h8V3h-8z"/></svg>
+        Dashboard
+      </button>
+      <button class="btn btn-primary" id="nav-nova-os">
+        <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+        Nova OS
+      </button>
+    </nav>
+  </header>
+
+  <!-- ── TOAST ────────────────────────────────────────── -->
+  <div id="toast-container"></div>
+
+  <!-- ── MAIN ─────────────────────────────────────────── -->
+  <main class="main">
+
+    <!-- ═══ VIEW: DASHBOARD ═══════════════════════════ -->
+    <section id="view-dashboard" class="view">
+
+      <div class="page-header">
+        <div>
+          <h1 class="page-title">Ordens de Serviço</h1>
+          <p class="page-sub">Gerencie todas as ordens cadastradas</p>
+        </div>
+        <button class="btn btn-primary btn-lg" id="dash-nova-os">
+          <svg viewBox="0 0 24 24"><path d="M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6v2z"/></svg>
+          Nova OS
+        </button>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid" id="stats-grid">
+        <div class="stat-card">
+          <div class="stat-label">Total de OS</div>
+          <div class="stat-value" id="stat-total">—</div>
+        </div>
+        <div class="stat-card stat-blue">
+          <div class="stat-label">Abertas</div>
+          <div class="stat-value" id="stat-abertas">—</div>
+        </div>
+        <div class="stat-card stat-orange">
+          <div class="stat-label">Em Andamento</div>
+          <div class="stat-value" id="stat-andamento">—</div>
+        </div>
+        <div class="stat-card stat-green">
+          <div class="stat-label">Concluídas</div>
+          <div class="stat-value" id="stat-concluidas">—</div>
+        </div>
+      </div>
+
+      <!-- Filtros -->
+      <div class="filter-bar">
+        <div class="search-box">
+          <svg viewBox="0 0 24 24"><path d="M15.5 14h-.79l-.28-.27A6.471 6.471 0 0 0 16 9.5 6.5 6.5 0 1 0 9.5 16c1.61 0 3.09-.59 4.23-1.57l.27.28v.79l5 4.99L20.49 19l-4.99-5zm-6 0C7.01 14 5 11.99 5 9.5S7.01 5 9.5 5 14 7.01 14 9.5 11.99 14 9.5 14z"/></svg>
+          <input type="text" id="search-input" placeholder="Buscar por cliente, placa ou número..." />
+        </div>
+        <select id="filter-status" class="select">
+          <option value="">Todos os status</option>
+          <option value="Aberta">Aberta</option>
+          <option value="Em andamento">Em andamento</option>
+          <option value="Concluída">Concluída</option>
+          <option value="Cancelada">Cancelada</option>
+        </select>
+      </div>
+
+      <!-- Tabela -->
+      <div class="card">
+        <div class="table-wrap">
+          <table class="table" id="ordens-table">
+            <thead>
+              <tr>
+                <th>Nº OS</th>
+                <th>Cliente</th>
+                <th>Veículo</th>
+                <th>Placa</th>
+                <th>Data</th>
+                <th>Status</th>
+                <th class="text-right">Total</th>
+                <th class="text-center">Ações</th>
+              </tr>
+            </thead>
+            <tbody id="ordens-tbody">
+              <tr><td colspan="8" class="empty-row">Carregando...</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+    </section>
+
+    <!-- ═══ VIEW: NOVA OS ══════════════════════════════ -->
+    <section id="view-nova-os" class="view hidden">
+
+      <div class="page-header">
+        <div>
+          <button class="btn-back" id="nova-os-back">
+            <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+            Voltar
+          </button>
+          <h1 class="page-title mt-4">Nova Ordem de Serviço</h1>
+        </div>
+      </div>
+
+      <div class="card form-card">
+        <form id="form-nova-os" novalidate>
+
+          <div class="form-section-title">Dados do Cliente</div>
+          <div class="form-row">
+            <div class="form-group full">
+              <label class="label" for="f-cliente">Nome do Cliente <span class="required">*</span></label>
+              <input class="input" type="text" id="f-cliente" placeholder="Ex: João da Silva" maxlength="120" required />
+              <span class="field-error" id="err-cliente"></span>
+            </div>
+          </div>
+
+          <div class="form-section-title">Dados do Veículo</div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="label" for="f-modelo">Modelo / Marca <span class="required">*</span></label>
+              <input class="input" type="text" id="f-modelo" placeholder="Ex: Toyota Corolla 2022" maxlength="80" required />
+              <span class="field-error" id="err-modelo"></span>
+            </div>
+            <div class="form-group sm">
+              <label class="label" for="f-placa">Placa <span class="required">*</span></label>
+              <input class="input input-upper" type="text" id="f-placa" placeholder="ABC1D23" maxlength="8" required />
+              <span class="field-error" id="err-placa"></span>
+            </div>
+          </div>
+
+          <div class="form-section-title">Informações da OS</div>
+          <div class="form-row">
+            <div class="form-group sm">
+              <label class="label" for="f-data">Data de Abertura <span class="required">*</span></label>
+              <input class="input" type="date" id="f-data" required />
+              <span class="field-error" id="err-data"></span>
+            </div>
+            <div class="form-group sm">
+              <label class="label" for="f-status">Status</label>
+              <select class="select" id="f-status">
+                <option value="Aberta">Aberta</option>
+                <option value="Em andamento">Em andamento</option>
+                <option value="Concluída">Concluída</option>
+                <option value="Cancelada">Cancelada</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group full">
+              <label class="label" for="f-descricao">Descrição do Serviço</label>
+              <textarea class="input textarea" id="f-descricao" rows="3" placeholder="Descreva o problema relatado e/ou os serviços a realizar..."></textarea>
+            </div>
+          </div>
+
+          <div class="form-actions">
+            <button type="button" class="btn btn-ghost" id="nova-os-cancel">Cancelar</button>
+            <button type="submit" class="btn btn-primary btn-lg" id="btn-salvar-os">
+              <svg viewBox="0 0 24 24"><path d="M17 3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2V7l-4-4zm-5 16c-1.66 0-3-1.34-3-3s1.34-3 3-3 3 1.34 3 3-1.34 3-3 3zm3-10H5V5h10v4z"/></svg>
+              Salvar Ordem de Serviço
+            </button>
+          </div>
+
+        </form>
+      </div>
+
+    </section>
+
+    <!-- ═══ VIEW: DETALHES ════════════════════════════ -->
+    <section id="view-detalhes" class="view hidden">
+
+      <div class="page-header">
+        <div>
+          <button class="btn-back" id="det-back">
+            <svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg>
+            Voltar
+          </button>
+          <h1 class="page-title mt-4" id="det-titulo">Ordem de Serviço</h1>
+        </div>
+        <div class="det-actions">
+          <button class="btn btn-outline" id="btn-editar-os">
+            <svg viewBox="0 0 24 24"><path d="M3 17.25V21h3.75L17.81 9.94l-3.75-3.75L3 17.25zM20.71 7.04c.39-.39.39-1.02 0-1.41l-2.34-2.34c-.39-.39-1.02-.39-1.41 0l-1.83 1.83 3.75 3.75 1.83-1.83z"/></svg>
+            Editar
+          </button>
+          <a id="btn-pdf" href="#" target="_blank" class="btn btn-orange">
+            <svg viewBox="0 0 24 24"><path d="M20 2H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm-8.5 7.5c0 .83-.67 1.5-1.5 1.5H9v2H7.5V9H10c.83 0 1.5.67 1.5 1.5v1zm5 2c0 .83-.67 1.5-1.5 1.5h-2.5V9H15c.83 0 1.5.67 1.5 1.5v2zm4-3H19v1h1.5V11H19v2h-1.5V9h3v1.5zM9 9.5h1v1H9v-1zM4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm10 5.5h1v-3h-1v3z"/></svg>
+            Gerar PDF
+          </a>
+          <button class="btn btn-danger" id="btn-deletar-os">
+            <svg viewBox="0 0 24 24"><path d="M6 19c0 1.1.9 2 2 2h8c1.1 0 2-.9 2-2V7H6v12zM19 4h-3.5l-1-1h-5l-1 1H5v2h14V4z"/></svg>
+            Excluir
+          </button>
+        </div>
+      </div>
+
+      <!-- Info cards -->
+      <div class="info-grid" id="det-info-grid">
+        <!-- preenchido pelo JS -->
+      </div>
+
+      <!-- Peças -->
+      <div class="card section-card">
+        <div class="section-header">
+          <h2 class="section-title">
+            <svg viewBox="0 0 24 24"><path d="M22.7 19l-9.1-9.1c.9-2.3.4-5-1.5-6.9-2-2-5-2.4-7.4-1.3L9 6 6 9 1.6 4.7C.4 7.1.9 10.1 2.9 12.1c1.9 1.9 4.6 2.4 6.9 1.5l9.1 9.1c.4.4 1 .4 1.4 0l2.3-2.3c.5-.4.5-1.1.1-1.4z"/></svg>
+            Peças Utilizadas
+          </h2>
+          <button class="btn btn-sm btn-primary" id="btn-add-peca">+ Adicionar Peça</button>
+        </div>
+        <div class="table-wrap">
+          <table class="table" id="pecas-table">
+            <thead>
+              <tr>
+                <th>Descrição</th>
+                <th class="text-center">Qtd</th>
+                <th class="text-right">Vl. Unit.</th>
+                <th class="text-right">Subtotal</th>
+                <th class="text-center">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="pecas-tbody">
+              <tr><td colspan="5" class="empty-row">Nenhuma peça adicionada.</td></tr>
+            </tbody>
+            <tfoot id="pecas-tfoot"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Serviços -->
+      <div class="card section-card">
+        <div class="section-header">
+          <h2 class="section-title">
+            <svg viewBox="0 0 24 24"><path d="M12 3c-4.97 0-9 4.03-9 9s4.03 9 9 9 9-4.03 9-9-4.03-9-9-9zm1 18V11h-2v10C6.48 20.5 3 16.64 3 12c0-2.21.91-4.22 2.36-5.67L12 13l6.64-6.67C20.09 7.78 21 9.79 21 12c0 4.64-3.48 8.5-8 8.99z"/></svg>
+            Serviços / Mão de Obra
+          </h2>
+          <button class="btn btn-sm btn-primary" id="btn-add-servico">+ Adicionar Serviço</button>
+        </div>
+        <div class="table-wrap">
+          <table class="table" id="servicos-table">
+            <thead>
+              <tr>
+                <th>Descrição do Serviço</th>
+                <th class="text-right">Valor</th>
+                <th class="text-center">Ação</th>
+              </tr>
+            </thead>
+            <tbody id="servicos-tbody">
+              <tr><td colspan="3" class="empty-row">Nenhum serviço adicionado.</td></tr>
+            </tbody>
+            <tfoot id="servicos-tfoot"></tfoot>
+          </table>
+        </div>
+      </div>
+
+      <!-- Totais -->
+      <div class="totais-card" id="totais-card">
+        <div class="totais-row">
+          <span>Total em Peças</span>
+          <span id="tot-pecas">R$ 0,00</span>
+        </div>
+        <div class="totais-row">
+          <span>Total em Mão de Obra</span>
+          <span id="tot-servicos">R$ 0,00</span>
+        </div>
+        <div class="totais-row totais-total">
+          <span>VALOR TOTAL</span>
+          <span id="tot-geral">R$ 0,00</span>
+        </div>
+      </div>
+
+    </section>
+
+  </main>
+
+  <!-- ── MODAL: ADICIONAR PEÇA ─────────────────────── -->
+  <div class="modal-overlay hidden" id="modal-peca-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Adicionar Peça</h3>
+        <button class="modal-close" id="modal-peca-close">&times;</button>
+      </div>
+      <form id="form-peca" novalidate>
+        <div class="modal-body">
+          <div class="form-group full">
+            <label class="label" for="peca-nome">Nome da Peça <span class="required">*</span></label>
+            <input class="input" type="text" id="peca-nome" placeholder="Ex: Filtro de óleo" maxlength="100" required />
+            <span class="field-error" id="err-peca-nome"></span>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="label" for="peca-qtd">Quantidade <span class="required">*</span></label>
+              <input class="input" type="number" id="peca-qtd" placeholder="1" min="0.01" step="0.01" required />
+              <span class="field-error" id="err-peca-qtd"></span>
+            </div>
+            <div class="form-group">
+              <label class="label" for="peca-unit">Valor Unitário (R$) <span class="required">*</span></label>
+              <input class="input" type="number" id="peca-unit" placeholder="0,00" min="0.01" step="0.01" required />
+              <span class="field-error" id="err-peca-unit"></span>
+            </div>
+          </div>
+          <div class="subtotal-preview" id="peca-subtotal-preview"></div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="modal-peca-cancel">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Adicionar Peça</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── MODAL: ADICIONAR SERVIÇO ──────────────────── -->
+  <div class="modal-overlay hidden" id="modal-servico-overlay">
+    <div class="modal">
+      <div class="modal-header">
+        <h3>Adicionar Serviço</h3>
+        <button class="modal-close" id="modal-servico-close">&times;</button>
+      </div>
+      <form id="form-servico" novalidate>
+        <div class="modal-body">
+          <div class="form-group full">
+            <label class="label" for="srv-descricao">Descrição do Serviço <span class="required">*</span></label>
+            <input class="input" type="text" id="srv-descricao" placeholder="Ex: Troca de óleo e filtro" maxlength="150" required />
+            <span class="field-error" id="err-srv-desc"></span>
+          </div>
+          <div class="form-group">
+            <label class="label" for="srv-valor">Valor (R$) <span class="required">*</span></label>
+            <input class="input" type="number" id="srv-valor" placeholder="0,00" min="0.01" step="0.01" required />
+            <span class="field-error" id="err-srv-valor"></span>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="modal-servico-cancel">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Adicionar Serviço</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── MODAL: EDITAR OS ──────────────────────────── -->
+  <div class="modal-overlay hidden" id="modal-editar-overlay">
+    <div class="modal modal-lg">
+      <div class="modal-header">
+        <h3>Editar Ordem de Serviço</h3>
+        <button class="modal-close" id="modal-editar-close">&times;</button>
+      </div>
+      <form id="form-editar-os" novalidate>
+        <div class="modal-body">
+          <div class="form-row">
+            <div class="form-group full">
+              <label class="label" for="edit-cliente">Nome do Cliente <span class="required">*</span></label>
+              <input class="input" type="text" id="edit-cliente" maxlength="120" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group">
+              <label class="label" for="edit-modelo">Modelo / Marca <span class="required">*</span></label>
+              <input class="input" type="text" id="edit-modelo" maxlength="80" required />
+            </div>
+            <div class="form-group sm">
+              <label class="label" for="edit-placa">Placa <span class="required">*</span></label>
+              <input class="input input-upper" type="text" id="edit-placa" maxlength="8" required />
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group sm">
+              <label class="label" for="edit-data">Data de Abertura <span class="required">*</span></label>
+              <input class="input" type="date" id="edit-data" required />
+            </div>
+            <div class="form-group sm">
+              <label class="label" for="edit-status">Status</label>
+              <select class="select" id="edit-status">
+                <option value="Aberta">Aberta</option>
+                <option value="Em andamento">Em andamento</option>
+                <option value="Concluída">Concluída</option>
+                <option value="Cancelada">Cancelada</option>
+              </select>
+            </div>
+          </div>
+          <div class="form-row">
+            <div class="form-group full">
+              <label class="label" for="edit-descricao">Descrição</label>
+              <textarea class="input textarea" id="edit-descricao" rows="3"></textarea>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-ghost" id="modal-editar-cancel">Cancelar</button>
+          <button type="submit" class="btn btn-primary">Salvar Alterações</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ── MODAL: CONFIRMAR EXCLUSÃO ─────────────────── -->
+  <div class="modal-overlay hidden" id="modal-confirm-overlay">
+    <div class="modal modal-sm">
+      <div class="modal-header modal-header-danger">
+        <h3>Confirmar Exclusão</h3>
+        <button class="modal-close" id="modal-confirm-close">&times;</button>
+      </div>
+      <div class="modal-body">
+        <p id="modal-confirm-msg">Tem certeza que deseja excluir esta ordem de serviço? Esta ação não pode ser desfeita.</p>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-ghost" id="modal-confirm-cancel">Cancelar</button>
+        <button type="button" class="btn btn-danger" id="modal-confirm-ok">Sim, Excluir</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
